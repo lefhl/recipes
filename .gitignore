@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env*
+.DS_Store
+*.log
+*.zip
+Thumbs.db
+
+# Assembled locally from media/
+/public/video/104.mp4
+/public/video/117.mp4
+/public/video/126.mp4
+/public/video/129.mp4
+/public/video/156.mp4
+/public/video/171.mp4
+/public/video/177.mp4
+/public/video/195.mp4
+/public/video/3.mp4
+/public/video/51.mp4
+/public/video/66.mp4
+/public/video/96.mp4

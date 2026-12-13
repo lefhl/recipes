@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Щепотка · Первая публикация</title>
+  <style>
+    body {
+      margin: 8vh auto;
+      padding: 20px;
+      max-width: 620px;
+      background: #fbfaf6;
+      color: #213b2f;
+      font: 16px/1.6 system-ui;
+    }
+    h1 {
+      font: 600 40px Georgia;
+      margin: 18px 0;
+    }
+    strong {
+      font-size: 18px;
+    }
+    button {
+      background: #26533e;
+      color: white;
+      border: none;
+      font: inherit;
+      padding: 14px 24px;
+      border-radius: 28px;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.6;
+    }
+    a {
+      color: #26533e;
+    }
+    pre {
+      white-space: pre-wrap;
+      background: #e7eddf;
+      border-radius: 18px;
+      padding: 16px;
+      font: inherit;
+    }
+    pre:empty {
+      display: none;
+    }
+    code {
+      background: #efede3;
+      padding: 3px;
+    }
+  </style>
+  <strong>Щепотка / GitHub Pages</strong>
+  <h1>Первая публикация</h1>
+  <p>
+    В публичный репозиторий <b>lefhl/recipes</b> попадут исходный код, COUNT
+    карточек, фотографии и VIDEOS видео. Книги и личные заметки исключены.
+    Проверьте права на размещение материалов.
+  </p>
+  <p>
+    Для входа выполните
+    <code>gh auth login --hostname github.com --web --scopes workflow</code> в
+    терминале. Используйте аккаунт lefhl.
+  </p>
+  <button>Опубликовать на GitHub</button>
+  <pre role="status"></pre>
+  <p>
+    <a
+      href="https://github.com/lefhl/recipes/actions"
+      target="_blank"
+      rel="noopener"
+      >Статус сборки</a
+    >
+    ·
+    <a href="https://lefhl.github.io/recipes/" target="_blank" rel="noopener"
+      >Открыть сайт</a
+    >
+  </p>
+  <script>
+    const button = document.querySelector('button'),
+      out = document.querySelector('pre')
+    button.onclick = async () => {
+      button.disabled = true
+      out.textContent = ''
+      try {
+        const result = await fetch('/publish', {
+          method: 'POST',
+          headers: { 'X-Publish': 'recipes' },
+        })
+        if (!result.ok) throw Error()
+        const reader = result.body
+          .pipeThrough(new TextDecoderStream())
+          .getReader()
+        while (true) {
+          const { value, done } = await reader.read()
+          if (done) break
+          out.textContent += value
+        }
+      } catch {
+        out.textContent +=
+          'Нет связи с окном запуска. Проверьте статус на GitHub.'
+      } finally {
+        button.disabled = false
+      }
+    }
+  </script>
+</html>
