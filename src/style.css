@@ -376,6 +376,26 @@ article:has(h2 button:hover) img {
   --diet-ink: #334752;
   --diet-bg: #eaf0f4;
 }
+.new-badge {
+  display: inline-block;
+  vertical-align: 0.14em;
+  padding: 4px 8px;
+  color: #235836;
+  background: #dfefd9;
+  border-radius: 8px;
+  font: 800 12px/1.2 'Manrope Variable', sans-serif;
+  letter-spacing: 0;
+}
+article .new-badge {
+  margin-right: 7px;
+}
+@media (max-width: 690px) {
+  article .new-badge {
+    font-size: 10px;
+    padding: 3px 6px;
+    margin-right: 5px;
+  }
+}
 .diet-badge,
 .diet-info {
   background: var(--diet-bg);
@@ -439,6 +459,9 @@ article h2 {
   letter-spacing: -0.5px;
 }
 article h2 button {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font: inherit;
   letter-spacing: inherit;
   text-align: left;

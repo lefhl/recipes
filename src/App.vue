@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import {
   BookOpen,
+  Sparkles,
   Heart,
   Download,
   Shuffle,
@@ -86,8 +87,11 @@ const tab = ref(0),
   category = ref('Все'),
   format = ref(0),
   diet = ref(''),
+  onlyNew = ref(false),
   abc = ref(false)
-const filterCount = computed(() => Number(!!format.value) + Number(!!diet.value) + Number(abc.value))
+const filterCount = computed(
+  () => Number(!!format.value) + Number(!!diet.value) + Number(onlyNew.value) + Number(abc.value),
+)
 const rail = ref(),
   left = ref(false),
   right = ref(false),
@@ -100,13 +104,17 @@ const rail = ref(),
 const normalize = (s) => s.toLowerCase().replaceAll('ё', 'е')
 const index = recipes.map((r) =>
   normalize(
-    [r.title, r.category, r.sourceAuthor, ...r.ingredients, ...r.steps, r.note].join(' '),
+    [
+      r.title, r.category, r.sourceAuthor, r.isNew ? 'Новое' : '',
+      ...r.mainIngredients, ...r.ingredients, ...r.steps, r.note,
+    ].join(' '),
   ),
 )
 const ingredients = [...new Set(recipes.flatMap(r => r.mainIngredients))]
 const filtered = computed(() => {
   const words = normalize(query.value).trim().split(/\s+/)
   const results = recipes.filter((r, i) => {
+    if (onlyNew.value && !r.isNew) return false
     if (tab.value === 1 && !favorites.value.includes(r.id)) return false
     if (tab.value === 2 && !downloaded.value.includes(r.id)) return false
     if (category.value !== 'Все' && r.category !== category.value) return false
@@ -114,7 +122,7 @@ const filtered = computed(() => {
     if (diet.value === 'hide') {
       if (r.diet?.kind === 'nonVegan') return false
     } else if (diet.value && r.diet?.kind !== diet.value) return false
-    const hasPhoto = r.photos.length || (r.sourceAuthor && r.cover)
+    const hasPhoto = r.photos.length || (!r.bytes && r.sourceAuthor && r.cover)
     const formatsAvailable = [
       true,
       r.bytes,
@@ -134,6 +142,7 @@ function resetFilters() {
   selectedIngredients.value = []
   format.value = 0
   diet.value = ''
+  onlyNew.value = false
   abc.value = false
 }
 function reset(t = tab.value) {
@@ -151,6 +160,7 @@ function measure() {
   right.value = el.scrollWidth - el.scrollLeft > el.clientWidth + 2
 }
 function select(e, name) {
+  if (name === 'Все') onlyNew.value = false
   category.value = name
   e.currentTarget.scrollIntoView({
     inline: 'nearest',
@@ -349,14 +359,23 @@ onMounted(() => {
         <ChevronLeft />
       </button>
       <div ref="rail" class="rail" @scroll="measure">
-        <button
-          v-for="(icon, name) in categories"
-          :key="name"
-          :class="{ selected: category === name }"
-          @click="select($event, name)"
-        >
-          <component :is="icon" />{{ name }}
-        </button>
+        <template v-for="(icon, name) in categories" :key="name">
+          <button
+            :class="{ selected: category === name && (name !== 'Все' || !onlyNew) }"
+            @click="select($event, name)"
+          >
+            <component :is="icon" />{{ name }}
+          </button>
+          <button
+            v-if="name === 'Все'"
+            class="new-filter"
+            :class="{ selected: onlyNew }"
+            :aria-pressed="onlyNew"
+            @click="onlyNew = !onlyNew"
+          >
+            <Sparkles />Новое
+          </button>
+        </template>
       </div>
       <button
         v-if="right"
@@ -409,7 +428,9 @@ onMounted(() => {
           </button>
         </div>
         <h2>
-          <button @click="open(r)">{{ r.title }}</button>
+          <button @click="open(r)">
+            <span v-if="r.isNew" class="new-badge">Новое</span>{{ r.title }}
+          </button>
         </h2>
         <div class="meta">
           <component :is="categories[r.category]" />{{ r.category
@@ -432,7 +453,7 @@ onMounted(() => {
       <component :is="tabs[tab][1]" />
       <h2>
         {{
-          query || selectedIngredients.length || format || diet || category !== 'Все'
+          query || selectedIngredients.length || format || diet || onlyNew || category !== 'Все'
             ? 'Ничего не найдено'
             : tab === 1
               ? 'Пока нет избранных рецептов'
@@ -451,6 +472,7 @@ onMounted(() => {
         <X />
       </button>
       <h2>Фильтры</h2>
+      <label><input type="checkbox" v-model="onlyNew" />Только новое</label>
       <label class="diet-filter">
         Состав
         <select v-model="diet">
@@ -488,6 +510,7 @@ onMounted(() => {
       </div>
       <div class="content">
         <div class="meta">
+          <span v-if="recipe.isNew" class="new-badge">Новое</span>
           <component :is="categories[recipe.category]" />{{ recipe.category }}
           <template v-if="recipe.detail"><i />{{ recipe.detail }}</template>
         </div>
@@ -523,6 +546,7 @@ onMounted(() => {
             · {{ mb(recipe.bytes) }}
           </button>
         </div>
+        <small v-if="recipe.silent">Видео без звука</small>
         <video
           v-if="recipe.bytes && media && (online || saved(recipe))"
           :src="media"
@@ -542,7 +566,7 @@ onMounted(() => {
         />
         <small v-if="recipe.illustration">Обложка создана с помощью ИИ</small>
         <a
-          v-if="recipe.sourceAuthor && recipe.cover"
+          v-if="recipe.sourceAuthor && recipe.cover && !recipe.bytes"
           :href="cover(recipe)"
           target="_blank"
           rel="noopener"
