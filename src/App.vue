@@ -71,8 +71,8 @@ const formats = [
   'С видео',
   'С фото',
   'Без видео',
-  'Только ссылки',
-  'Без ссылок',
+  'Из интернета',
+  'С пошаговым описанием',
 ]
 const tab = ref(0),
   query = ref(''),
@@ -91,7 +91,7 @@ const rail = ref(),
 const normalize = (s) => s.toLowerCase().replaceAll('ё', 'е')
 const index = recipes.map((r) =>
   normalize(
-    [r.title, r.category, ...r.ingredients, ...r.steps, r.note].join(' '),
+    [r.title, r.category, r.sourceAuthor, ...r.ingredients, ...r.steps, r.note].join(' '),
   ),
 )
 const filtered = computed(() => {
@@ -100,12 +100,16 @@ const filtered = computed(() => {
     if (tab.value === 1 && !favorites.value.includes(r.id)) return false
     if (tab.value === 2 && !downloaded.value.includes(r.id)) return false
     if (category.value !== 'Все' && r.category !== category.value) return false
-    if (
-      ![true, r.bytes, r.photos.length, !r.bytes && !r.link, r.link, !r.link][
-        format.value
-      ]
-    )
-      return false
+    const hasPhoto = r.photos.length || (r.sourceAuthor && r.cover)
+    const formatsAvailable = [
+      true,
+      r.bytes,
+      hasPhoto,
+      !r.bytes && !r.link,
+      r.sourceAuthor,
+      r.steps.length,
+    ]
+    if (!formatsAvailable[format.value]) return false
     return words.every((w) => index[i].includes(w))
   })
   return abc.value
@@ -224,6 +228,7 @@ function exportText(r) {
     r.steps.length ? '\nПриготовление' : '',
     ...r.steps.map((s, i) => i + 1 + '. ' + s),
     '\n' + r.note,
+    ...(r.sourceAuthor ? ['Источник · ' + r.sourceAuthor] : []),
     ...r.urls,
   ].join('\n')
   const a = document.createElement('a')
@@ -487,6 +492,19 @@ onMounted(() => {
           alt=""
         />
         <small v-if="recipe.illustration">Обложка создана с помощью ИИ</small>
+        <a
+          v-if="recipe.sourceAuthor && recipe.cover"
+          :href="cover(recipe)"
+          target="_blank"
+          rel="noopener"
+        >
+          <img
+            class="source-photo"
+            :src="cover(recipe)"
+            :alt="recipe.title"
+          />
+        </a>
+        <small v-if="recipe.sourceAuthor">Источник · {{ recipe.sourceAuthor }}</small>
         <template v-if="recipe.ingredients.length">
           <h3>Ингредиенты</h3>
           <template v-for="(item, j) in recipe.ingredients" :key="j">
