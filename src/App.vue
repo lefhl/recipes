@@ -74,11 +74,18 @@ const formats = [
   'Из интернета',
   'С пошаговым описанием',
 ]
+const dietLabels = {
+  nonVegan: { badge: 'Невеганский', title: 'Невеганский рецепт' },
+  optional: { badge: 'На выбор', title: 'Есть растительный вариант' },
+  check: { badge: 'Проверить', title: 'Проверьте состав' },
+}
 const tab = ref(0),
   query = ref(''),
   category = ref('Все'),
   format = ref(0),
+  diet = ref(''),
   abc = ref(false)
+const filterCount = computed(() => Number(!!format.value) + Number(!!diet.value) + Number(abc.value))
 const rail = ref(),
   left = ref(false),
   right = ref(false),
@@ -100,6 +107,9 @@ const filtered = computed(() => {
     if (tab.value === 1 && !favorites.value.includes(r.id)) return false
     if (tab.value === 2 && !downloaded.value.includes(r.id)) return false
     if (category.value !== 'Все' && r.category !== category.value) return false
+    if (diet.value === 'hide') {
+      if (r.diet?.kind === 'nonVegan') return false
+    } else if (diet.value && r.diet?.kind !== diet.value) return false
     const hasPhoto = r.photos.length || (r.sourceAuthor && r.cover)
     const formatsAvailable = [
       true,
@@ -116,13 +126,17 @@ const filtered = computed(() => {
     ? results.sort((a, b) => a.title.localeCompare(b.title, 'ru'))
     : results
 })
+function resetFilters() {
+  format.value = 0
+  diet.value = ''
+  abc.value = false
+}
 function reset(t = tab.value) {
   tab.value = t
   message.value = ''
   query.value = ''
   category.value = 'Все'
-  format.value = 0
-  abc.value = false
+  resetFilters()
   rail.value.scrollLeft = 0
   window.scrollTo({ top: 0 })
 }
@@ -223,6 +237,7 @@ function random() {
 function exportText(r) {
   const text = [
     r.title,
+    ...(r.diet ? [dietLabels[r.diet.kind].title, r.diet.reason] : []),
     r.ingredients.length ? '\nИнгредиенты' : '',
     ...r.ingredients,
     r.steps.length ? '\nПриготовление' : '',
@@ -296,11 +311,12 @@ onMounted(() => {
         ></label>
         <button
           class="filter"
-          :class="{ selected: format || abc }"
+          :class="{ selected: filterCount }"
+          aria-label="Фильтры"
           @click="filters.showModal()"
         >
           <SlidersHorizontal /><span>Фильтры</span
-          ><b v-if="format || abc">{{ !!format + abc }}</b>
+          ><b v-if="filterCount">{{ filterCount }}</b>
         </button>
       </div>
     </section>
@@ -356,6 +372,9 @@ onMounted(() => {
         <div class="picture">
           <img v-if="cover(r)" :src="cover(r)" alt="" loading="lazy" />
           <component v-else :is="categories[r.category]" class="drawing" />
+          <span v-if="r.diet" class="diet-badge" :data-kind="r.diet.kind">
+            {{ dietLabels[r.diet.kind].badge }}
+          </span>
           <span v-if="r.bytes" class="stamp"
             ><Play fill="currentColor" />{{ clock(r.seconds) }}</span
           >
@@ -394,7 +413,7 @@ onMounted(() => {
       <component :is="tabs[tab][1]" />
       <h2>
         {{
-          query || format || category !== 'Все'
+          query || format || diet || category !== 'Все'
             ? 'Ничего не найдено'
             : tab === 1
               ? 'Пока нет избранных рецептов'
@@ -413,16 +432,23 @@ onMounted(() => {
         <X />
       </button>
       <h2>Фильтры</h2>
+      <label class="diet-filter">
+        Состав
+        <select v-model="diet">
+          <option value="">Любой</option>
+          <option value="nonVegan">Только невеганские</option>
+          <option value="hide">Скрыть невеганские</option>
+          <option value="optional">Есть замена или выбор</option>
+          <option value="check">Проверить состав</option>
+        </select>
+      </label>
       <label v-for="(name, i) in formats" :key="name"
         ><input type="radio" v-model="format" :value="i" />{{ name }}</label
       >
       <label><input type="checkbox" v-model="abc" />По алфавиту</label>
       <div class="actions">
-        <button
-          @click="format = 0; abc = false"
-        >
-          Сбросить</button
-        ><button class="primary" @click="filters.close()">
+        <button @click="resetFilters">Сбросить</button>
+        <button class="primary" @click="filters.close()">
           Показать · {{ filtered.length }}
         </button>
       </div>
@@ -447,6 +473,10 @@ onMounted(() => {
           <template v-if="recipe.detail"><i />{{ recipe.detail }}</template>
         </div>
         <h2>{{ recipe.title }}</h2>
+        <div v-if="recipe.diet" class="diet-info" :data-kind="recipe.diet.kind">
+          <strong>{{ dietLabels[recipe.diet.kind].title }}</strong>
+          <p>{{ recipe.diet.reason }}</p>
+        </div>
         <div class="actions">
           <button
             :class="{ liked: favorite(recipe) }"

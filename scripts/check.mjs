@@ -38,6 +38,10 @@ for (const r of recipes) {
       r.category,
   )
   ids.add(r.id)
+  if (r.diet) {
+    assert(['nonVegan', 'optional', 'check'].includes(r.diet.kind), r.title)
+    assert(typeof r.diet.reason === 'string' && r.diet.reason.trim(), r.title)
+  }
   for (const list of [r.photos, r.ingredients, r.urls, r.steps])
     assert(Array.isArray(list))
   for (const url of r.urls)

@@ -337,6 +337,49 @@ article:has(h2 button:hover) img {
   color: #c34d36;
   background: white;
 }
+[data-kind='nonVegan'] {
+  --diet-ink: #8c291f;
+  --diet-bg: #ffebe5;
+}
+[data-kind='optional'] {
+  --diet-ink: #704609;
+  --diet-bg: #fff1cb;
+}
+[data-kind='check'] {
+  --diet-ink: #334752;
+  --diet-bg: #eaf0f4;
+}
+.diet-badge,
+.diet-info {
+  background: var(--diet-bg);
+  color: var(--diet-ink);
+}
+.diet-badge {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  border-radius: 18px;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 800;
+  padding: 6px 10px;
+  box-shadow: 0 1px 5px #36211018;
+}
+.diet-badge[data-kind='nonVegan'] {
+  background: var(--diet-ink);
+  color: white;
+}
+.diet-info {
+  margin: -4px 0 18px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  font-size: 14px;
+}
+.diet-info strong {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 800;
+}
 .stamp {
   position: absolute;
   bottom: 13px;
@@ -514,6 +557,20 @@ dialog h3 {
 }
 .options h2 {
   font-size: 30px;
+}
+.diet-filter {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.diet-filter select {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 6px;
+  border-radius: 10px;
+  background: white;
+  border: 1px solid var(--line);
+  font: inherit;
+  color: inherit;
 }
 .options label,
 .item {
@@ -712,6 +769,12 @@ aside {
   .heart svg {
     width: 18px;
   }
+  .diet-badge {
+    top: 8px;
+    left: 8px;
+    font-size: clamp(10px, 3vw, 12px);
+    padding: 5px 7px;
+  }
   .stamp {
     bottom: 8px;
     left: 8px;
@@ -797,6 +860,11 @@ aside {
   }
 }
 @media (max-width: 375px) {
+  .options .diet-filter {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 4px;
+  }
   .random {
     font-size: 0;
     gap: 0;
