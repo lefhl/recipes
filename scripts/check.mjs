@@ -38,6 +38,10 @@ for (const r of recipes) {
       r.category,
   )
   ids.add(r.id)
+  assert(Array.isArray(r.mainIngredients), r.title)
+  assert(r.mainIngredients.length || r.category === 'Советы', r.title)
+  assert(r.mainIngredients.every(s => typeof s === 'string' && s && s === s.trim()), r.title)
+  assert.equal(new Set(r.mainIngredients).size, r.mainIngredients.length, r.title)
   if (r.diet) {
     assert(['nonVegan', 'optional', 'check'].includes(r.diet.kind), r.title)
     assert(typeof r.diet.reason === 'string' && r.diet.reason.trim(), r.title)

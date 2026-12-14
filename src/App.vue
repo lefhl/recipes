@@ -35,6 +35,7 @@ import {
   NotebookText,
 } from 'lucide-vue-next'
 import recipes from './recipes.json'
+import IngredientSelect from './IngredientSelect.vue'
 import {
   favorites,
   downloaded,
@@ -81,6 +82,7 @@ const dietLabels = {
 }
 const tab = ref(0),
   query = ref(''),
+  selectedIngredients = ref([]),
   category = ref('Все'),
   format = ref(0),
   diet = ref(''),
@@ -101,12 +103,14 @@ const index = recipes.map((r) =>
     [r.title, r.category, r.sourceAuthor, ...r.ingredients, ...r.steps, r.note].join(' '),
   ),
 )
+const ingredients = [...new Set(recipes.flatMap(r => r.mainIngredients))]
 const filtered = computed(() => {
   const words = normalize(query.value).trim().split(/\s+/)
   const results = recipes.filter((r, i) => {
     if (tab.value === 1 && !favorites.value.includes(r.id)) return false
     if (tab.value === 2 && !downloaded.value.includes(r.id)) return false
     if (category.value !== 'Все' && r.category !== category.value) return false
+    if (!selectedIngredients.value.every(name => r.mainIngredients.includes(name))) return false
     if (diet.value === 'hide') {
       if (r.diet?.kind === 'nonVegan') return false
     } else if (diet.value && r.diet?.kind !== diet.value) return false
@@ -127,6 +131,7 @@ const filtered = computed(() => {
     : results
 })
 function resetFilters() {
+  selectedIngredients.value = []
   format.value = 0
   diet.value = ''
   abc.value = false
@@ -298,10 +303,10 @@ onMounted(() => {
         {{ heading }} <span>{{ filtered.length }}</span>
       </h1>
       <div class="tools">
-        <label class="search"
+        <label class="search search-field catalog-search"
           ><Search /><input
             v-model="query"
-            placeholder="Поиск по названию или ингредиенту"
+            placeholder="Поиск по рецептам"
             aria-label="Поиск" /><button
             v-if="query"
             aria-label="Очистить"
@@ -309,8 +314,13 @@ onMounted(() => {
           >
             <X /></button
         ></label>
+        <IngredientSelect
+          v-model="selectedIngredients"
+          :ingredients="ingredients"
+          :results="filtered"
+        />
         <button
-          class="filter"
+          class="filter filter-control more-filters"
           :class="{ selected: filterCount }"
           aria-label="Фильтры"
           @click="filters.showModal()"
@@ -320,6 +330,15 @@ onMounted(() => {
         </button>
       </div>
     </section>
+    <div v-if="selectedIngredients.length" class="ingredient-tags">
+      <button v-for="name in selectedIngredients" :key="name" :aria-label="'Убрать ' + name"
+        @click="selectedIngredients = selectedIngredients.filter(item => item !== name)">
+        {{ name }}<X />
+      </button>
+      <button v-if="selectedIngredients.length > 1" class="clear-tags" @click="selectedIngredients = []">
+        Очистить
+      </button>
+    </div>
     <div class="categories">
       <button
         v-if="left"
@@ -413,7 +432,7 @@ onMounted(() => {
       <component :is="tabs[tab][1]" />
       <h2>
         {{
-          query || format || diet || category !== 'Все'
+          query || selectedIngredients.length || format || diet || category !== 'Все'
             ? 'Ничего не найдено'
             : tab === 1
               ? 'Пока нет избранных рецептов'

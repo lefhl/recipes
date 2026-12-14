@@ -42,6 +42,7 @@ const files = [
   'package.json',
   'package-lock.json',
   'src/App.vue',
+  'src/IngredientSelect.vue',
   'src/style.css',
   'src/main.js',
   'src/storage.js',

@@ -79,7 +79,7 @@ header {
 nav,
 .top,
 .tools,
-.search,
+.search-field,
 .categories,
 .rail,
 .meta,
@@ -183,8 +183,8 @@ h1 span {
 .tools {
   gap: 12px;
 }
-.search,
-.filter,
+.search-field,
+.filter-control,
 .rail button,
 .shift,
 .actions button,
@@ -194,20 +194,20 @@ h1 span {
   border-radius: 30px;
   font-size: 14px;
 }
-.search,
-.filter {
+.search-field,
+.filter-control {
   height: 48px;
   padding: 0 19px;
 }
-.search {
+.search-field {
   gap: 10px;
   color: #798077;
   width: clamp(326px, 29vw, 410px);
 }
-.search:focus-within {
+.search-field:focus-within {
   border-color: var(--green);
 }
-.search input {
+.search-field input {
   width: 100%;
   min-width: 0;
   outline: none;
@@ -216,11 +216,38 @@ h1 span {
   background: none;
   color: var(--ink);
 }
-.search input::placeholder {
+.search-field input::placeholder {
   color: #858882;
 }
-.filter svg {
+.filter-control svg {
   width: 18px;
+}
+.catalog-search {
+  width: clamp(230px, 23vw, 340px);
+}
+.ingredient-tags {
+  margin-top: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ingredient-tags button {
+  border-radius: 22px;
+  background: #e7eddf;
+  color: var(--green);
+  font-size: 13px;
+  padding: 7px 12px;
+}
+.ingredient-tags svg {
+  width: 15px;
+  height: 15px;
+}
+.ingredient-tags .clear-tags {
+  color: var(--gray);
+  background: none;
+}
+.ingredient-tags + .categories {
+  margin-top: 15px;
 }
 .categories {
   position: relative;
@@ -264,7 +291,7 @@ h1 span {
   color: #648054;
 }
 .rail button:hover,
-.filter:hover,
+.filter-control:hover,
 .actions button:hover,
 .shift:hover {
   border-color: #8c9c8c;
@@ -723,7 +750,7 @@ aside {
     align-items: stretch;
   }
   .tools,
-  .search {
+  .search-field {
     width: 100%;
   }
   .bar {
@@ -799,25 +826,28 @@ aside {
     gap: 6px;
     padding: 10px;
   }
-  .filter span {
-    display: none;
-  }
-  .filter {
-    padding: 0;
-    min-width: 46px;
+  .filter-control {
+    padding: 0 10px;
+    flex: 1 0 auto;
+    font-size: 13px;
+    gap: 5px;
     justify-content: center;
   }
   .tools {
+    flex-wrap: wrap;
     gap: 8px;
   }
-  .search {
+  .catalog-search {
+    flex-basis: 100%;
+  }
+  .search-field {
     min-width: 0;
     padding: 0 12px;
     font-size: 13px;
     gap: 7px;
   }
-  .filter,
-  .search {
+  .filter-control,
+  .search-field {
     height: 45px;
   }
   h1 {
