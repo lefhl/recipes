@@ -38,6 +38,9 @@ for (const r of recipes) {
       r.category,
   )
   ids.add(r.id)
+  if (r.cookCount !== undefined) {
+    assert(Number.isSafeInteger(r.cookCount) && r.cookCount >= 0, 'Проверьте cookCount в рецепте «' + r.title + '»')
+  }
   assert(Array.isArray(r.mainIngredients), r.title)
   assert(r.mainIngredients.length || r.category === 'Советы', r.title)
   assert(r.mainIngredients.every(s => typeof s === 'string' && s && s === s.trim()), r.title)

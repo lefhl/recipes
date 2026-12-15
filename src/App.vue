@@ -12,6 +12,7 @@ import {
   Salad,
   Soup,
   CookingPot,
+  ChefHat,
   Croissant,
   CakeSlice,
   Coffee,
@@ -176,6 +177,10 @@ const cover = (r) =>
       : ''
 const photo = (id) => './photos/' + id + '.webp'
 const clock = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
+const plurals = new Intl.PluralRules('ru')
+function timesCooked(count) {
+  return `Готовили ${count} ${plurals.select(count) === 'few' ? 'раза' : 'раз'}`
+}
 const saved = (r) => downloaded.value.includes(r.id)
 const favorite = (r) => favorites.value.includes(r.id)
 const heading = computed(
@@ -446,6 +451,9 @@ onMounted(() => {
             ингред.</template
           ><template v-else-if="r.bytes"><Film />Видео</template
           ><template v-else><FileText />Запись</template>
+          <span v-if="r.cookCount" class="cook-count">
+            <ChefHat />{{ timesCooked(r.cookCount) }}
+          </span>
         </div>
       </article>
     </section>
@@ -513,6 +521,9 @@ onMounted(() => {
           <span v-if="recipe.isNew" class="new-badge">Новое</span>
           <component :is="categories[recipe.category]" />{{ recipe.category }}
           <template v-if="recipe.detail"><i />{{ recipe.detail }}</template>
+          <span v-if="recipe.cookCount" class="cook-count">
+            <ChefHat />{{ timesCooked(recipe.cookCount) }}
+          </span>
         </div>
         <h2>{{ recipe.title }}</h2>
         <div v-if="recipe.diet" class="diet-info" :data-kind="recipe.diet.kind">
