@@ -36,7 +36,8 @@ import {
   Film,
   NotebookText,
 } from 'lucide-vue-next'
-import recipes from './recipes.json'
+import catalog from './recipes.json'
+import { normalize, indexRecipes } from './ingredients.js'
 import IngredientSelect from './IngredientSelect.vue'
 import {
   favorites,
@@ -102,7 +103,7 @@ const rail = ref(),
   checked = ref([]),
   media = ref(''),
   message = ref('')
-const normalize = (s) => s.toLowerCase().replaceAll('ё', 'е')
+const recipes = indexRecipes(catalog)
 const index = recipes.map((r) =>
   normalize(
     [

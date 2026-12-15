@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { normalize, searchTerms } from './ingredients.js'
 import { Carrot, ChevronDown, Search, X } from 'lucide-vue-next'
 
 const selected = defineModel({ required: true })
@@ -10,20 +11,6 @@ const props = defineProps({
 const panel = ref()
 const list = ref()
 const search = ref('')
-const aliases = {
-  Картофель: 'картошка картофеля',
-  Нут: 'турецкий горох нута нутом',
-  Чечевица: 'чечевицы чечевицей чечевичные',
-  Помидоры: 'томат томаты черри',
-  Паста: 'макароны спагетти тальятелле лазанья',
-  Гречка: 'гречневая крупа',
-  Овсянка: 'овсяные хлопья геркулес',
-  Кабачок: 'цуккини кабачки',
-  'Соевая спаржа': 'фуджу',
-  'Соевое мясо': 'соевый текстурат',
-  'Растительный фарш': 'соевый фарш веганский фарш',
-}
-const normalize = (s) => s.toLowerCase().replaceAll('ё', 'е')
 const options = computed(() => {
   const counts = new Map()
   for (const recipe of props.results) {
@@ -32,9 +19,12 @@ const options = computed(() => {
   }
   const query = normalize(search.value.trim())
   return props.ingredients
-    .filter(name => normalize(name + ' ' + (aliases[name] || '')).includes(query))
+    .filter(name => searchTerms(name).includes(query))
     .map(name => ({ name, count: counts.get(name) || 0 }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ru'))
+    .sort((a, b) =>
+      Number(normalize(b.name) === query) - Number(normalize(a.name) === query)
+      || b.count - a.count || a.name.localeCompare(b.name, 'ru'),
+    )
 })
 watch(search, () => { list.value.scrollTop = 0 })
 function toggle(name) {
@@ -79,7 +69,7 @@ function open() {
         <button v-for="name in selected" :key="name" @click="toggle(name)"
           :aria-label="'Убрать ' + name">{{ name }}<X /></button>
       </div>
-      <div ref="list" class="ingredient-list" role="group" aria-label="Основные ингредиенты">
+      <div ref="list" class="ingredient-list" role="group" aria-label="Ингредиенты рецептов">
         <label v-for="{ name, count } in options" :key="name"
           :class="{ unavailable: !count && !selected.includes(name) }">
           <input type="checkbox" :checked="selected.includes(name)" :aria-label="name"
